@@ -12,48 +12,20 @@
             { id: "color7", name: "Серый", color: "#aaaaaa" }
         ];
 
-        const STORAGE_KEY = "fantasyCalendarEventsMulti";
+
         let currentFilter = null;
         let currentSort = "date-asc";
 
-        function loadEvents() { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
-        function saveEvents(events) { localStorage.setItem(STORAGE_KEY, JSON.stringify(events)); }
-
-        async function autoLoadFromJson() {
-            try {
-                const response = await fetch("calendar_events.json");
-                if (!response.ok) throw new Error("Файл не найден");
-                const imported = await response.json();
-                if (typeof imported === 'object' && imported !== null) {
-                    saveEvents(imported);
-                    console.log("Автозагрузка: события импортированы из calendar_events.json");
-                    return true;
-                }
-            } catch(e) {
-                console.warn("Автозагрузка не удалась, оставляем текущие события", e);
-            }
-            return false;
-        }
-
-        function getEventsForDate(year, monthIdx, day) { return loadEvents()[`${year}-${monthIdx}-${day}`] || []; }
-
         function addEventToDate(year, monthIdx, day, text, categoryId) {
-            if (!text.trim()) return;
-            const events = loadEvents();
-            const key = `${year}-${monthIdx}-${day}`;
-            if (!events[key]) events[key] = [];
-            events[key].push({ text: text.trim(), categoryId });
-            saveEvents(events);
+            if (!createCalendarEvent(year, monthIdx, day, text, categoryId)) return;
             renderCalendar();
             showDateInfo(year, monthIdx, day);
             updateYearEventsList(year);
         }
 
         function editEventFromDate(year, monthIdx, day, index) {
-            const events = loadEvents();
-            const key = `${year}-${monthIdx}-${day}`;
-            if (!events[key] || !events[key][index]) return;
-            const oldEvent = events[key][index];
+            const oldEvent = getEventsForDate(year, monthIdx, day)[index];
+            if (!oldEvent) return;
             let newText = prompt("Редактировать текст события:", oldEvent.text);
             if (newText === null) return;
             newText = newText.trim();
@@ -67,13 +39,7 @@
                     if (num >= 1 && num <= CATEGORIES.length) newCatId = CATEGORIES[num-1].id;
                 }
             }
-            if (newText === "") {
-                events[key].splice(index, 1);
-                if (events[key].length === 0) delete events[key];
-            } else {
-                events[key][index] = { text: newText, categoryId: newCatId };
-            }
-            saveEvents(events);
+            if (!replaceCalendarEvent(year, monthIdx, day, index, newText, newCatId)) return;
             renderCalendar();
             const panel = document.getElementById('infoPanel');
             const curr = panel.getAttribute('data-current-date');
@@ -85,12 +51,7 @@
         }
 
         function deleteEventFromDate(year, monthIdx, day, index) {
-            const events = loadEvents();
-            const key = `${year}-${monthIdx}-${day}`;
-            if (events[key] && events[key][index]) {
-                events[key].splice(index, 1);
-                if (events[key].length === 0) delete events[key];
-                saveEvents(events);
+            if (removeCalendarEvent(year, monthIdx, day, index)) {
                 renderCalendar();
                 showDateInfo(year, monthIdx, day);
                 updateYearEventsList(year);
@@ -99,7 +60,7 @@
 
         function clearAllEvents() {
             if (confirm("Удалить ВСЕ события?")) {
-                localStorage.removeItem(STORAGE_KEY);
+                clearStoredEvents();
                 renderCalendar();
                 document.getElementById('infoPanel').innerHTML = "💡 Все события удалены. Кликните на дату, чтобы добавить новое.";
                 const currentYear = getCurrentYear();
@@ -189,26 +150,6 @@
 
         function getCurrentYear() {
             return parseInt(document.getElementById('yearInput').value, 10);
-        }
-
-        function getEventsForYear(year) {
-            const events = loadEvents();
-            const result = [];
-            for (const key in events) {
-                const [y, monthIdx, day] = key.split('-').map(Number);
-                if (y === year) {
-                    for (let idx = 0; idx < events[key].length; idx++) {
-                        result.push({
-                            year, monthIdx, day,
-                            index: idx,
-                            text: events[key][idx].text,
-                            categoryId: events[key][idx].categoryId,
-                            absDay: dateToAbsoluteDays(year, monthIdx, day)
-                        });
-                    }
-                }
-            }
-            return result;
         }
 
         function sortEventList(events, sortType) {
