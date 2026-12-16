@@ -209,10 +209,7 @@
         }
 
         function getStartWeekDay(yearNum) {
-            if (yearNum % 2 !== 0) return 0;
-            let evenStart = parseInt(document.getElementById('evenStartDay').value, 10);
-            if (isNaN(evenStart)) evenStart = 4;
-            return Math.min(7, Math.max(0, evenStart));
+            return yearNum % 2 === 0 ? 4 : 0;
         }
 
         function buildMonthCalendar(monthIndex, startWeekDayForYear) {
@@ -573,7 +570,6 @@
             document.getElementById('prevYearBtn').addEventListener('click', prevYear);
             document.getElementById('nextYearBtn').addEventListener('click', nextYear);
             document.getElementById('showBtn').addEventListener('click', renderCalendar);
-            document.getElementById('evenStartDay').addEventListener('change', renderCalendar);
             document.getElementById('clearEventsBtn').addEventListener('click', clearAllEvents);
             document.getElementById('calcDiffBtn').addEventListener('click', calculateDateDiff);
             document.getElementById('exportEventsBtn').addEventListener('click', exportEvents);
