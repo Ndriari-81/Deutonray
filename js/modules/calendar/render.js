@@ -12,10 +12,10 @@
             let html = '';
             for (const ev of events) {
                 const cat = catMap[ev.categoryId];
-                const monthName = monthNames[ev.monthIdx];
+                const monthName = monthNames[ev.month - 1];
                 const dateStr = `${monthName} ${ev.day}`;
                 html += `
-                    <div class="year-event-item" data-year="${ev.year}" data-month="${ev.monthIdx}" data-day="${ev.day}">
+                    <div class="year-event-item" data-year="${ev.year}" data-month="${ev.month}" data-day="${ev.day}">
                         <div class="event-color-badge" style="background: ${cat.color};"></div>
                         <div><strong>${dateStr}</strong>: ${escapeHtml(ev.text)}</div>
                     </div>
@@ -32,13 +32,13 @@
             });
         }
 
-        function showDateInfo(year, monthIdx, day) {
-            const dayOfYear = getDayOfYear(monthIdx, day);
-            const weekNumber = getWeekNumber(year, monthIdx, day);
+        function showDateInfo(year, month, day) {
+            const dayOfYear = getDayOfYear(month, day);
+            const weekNumber = getWeekNumber(year, month, day);
             const daysLeft = DAYS_PER_YEAR - dayOfYear;
-            const weekDayName = weekDays[getWeekDay(year, monthIdx, day)];
+            const weekDayName = weekDays[getWeekDay(year, month, day)];
 
-            const allEvents = getEventsForDate(year, monthIdx, day);
+            const allEvents = getEventsForDate(year, month, day);
             let filteredEvents = allEvents;
             if (currentFilter !== null) filteredEvents = allEvents.filter(ev => ev.categoryId === currentFilter);
             const catMap = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
@@ -57,8 +57,8 @@
                                 <strong>${cat.name}:</strong> ${escapeHtml(ev.text)}
                             </div>
                             <div>
-                                <button class="edit-event" data-year="${year}" data-month="${monthIdx}" data-day="${day}" data-index="${originalIdx}">✏️</button>
-                                <button class="delete-event" data-year="${year}" data-month="${monthIdx}" data-day="${day}" data-index="${originalIdx}">✖ Удалить</button>
+                                <button class="edit-event" data-year="${year}" data-month="${month}" data-day="${day}" data-index="${originalIdx}">✏️</button>
+                                <button class="delete-event" data-year="${year}" data-month="${month}" data-day="${day}" data-index="${originalIdx}">✖ Удалить</button>
                             </div>
                         </div>
                     `;
@@ -66,9 +66,9 @@
             }
 
             const panel = document.getElementById('infoPanel');
-            panel.setAttribute('data-current-date', `${year}-${monthIdx}-${day}`);
+            panel.setAttribute('data-current-date', `${year}-${month}-${day}`);
             panel.innerHTML = `
-                <strong>📅 ${monthNames[monthIdx]} ${day}, ${year} год</strong><br>
+                <strong>📅 ${monthNames[month - 1]} ${day}, ${year} год</strong><br>
                 🗓️ День недели: ${weekDayName}<br>
                 🔢 Порядковый номер: ${dayOfYear} из ${DAYS_PER_YEAR}<br>
                 📅 Неделя №${weekNumber} (8-дневная)<br>
@@ -110,7 +110,7 @@
                     }
                     if (!categoryId) { alert("Категория не выбрана"); return; }
                     let eventText = prompt("Введите текст события:");
-                    if (eventText && eventText.trim()) addEventToDate(year, monthIdx, day, eventText, categoryId);
+                    if (eventText && eventText.trim()) addEventToDate(year, month, day, eventText, categoryId);
                 });
             }
         }
@@ -122,12 +122,12 @@
             const container = document.getElementById('calendarContainer');
             container.innerHTML = '';
             const allEvents = loadEvents();
-            for (let m = 0; m < MONTHS_PER_YEAR; m++) {
+            for (let m = 1; m <= MONTHS_PER_YEAR; m++) {
                 const rows = buildMonthCalendar(m, startDay);
                 const card = document.createElement('div');
                 card.className = 'month-card';
                 const title = document.createElement('h3');
-                title.innerText = monthNames[m];
+                title.innerText = monthNames[m - 1];
                 title.style.backgroundColor = getSeasonColor(m);
                 card.appendChild(title);
                 const table = document.createElement('table');
@@ -218,11 +218,11 @@
             updateYearEventsList(year);
         }
 
-        function getSeasonColor(monthIndex) {
-            if (monthIndex === 14 || monthIndex === 0 || monthIndex === 1 || monthIndex === 2) return "#7fa8d8";
-            if (monthIndex >= 3 && monthIndex <= 6) return "#a7d36d";
-            if (monthIndex >= 7 && monthIndex <= 10) return "#e2d35d";
-            if (monthIndex >= 11 && monthIndex <= 13) return "#d98859";
+        function getSeasonColor(month) {
+            if (month === 15 || month === 1 || month === 2 || month === 3) return "#7fa8d8";
+            if (month >= 4 && month <= 7) return "#a7d36d";
+            if (month >= 8 && month <= 11) return "#e2d35d";
+            if (month >= 12 && month <= 14) return "#d98859";
             return "#d9e6c3";
         }
 
