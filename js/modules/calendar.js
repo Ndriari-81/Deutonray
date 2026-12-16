@@ -2,14 +2,14 @@
         // ---- Константы ----
         
 
-        function addEventToDate(year, month, day, text, categoryId) {
-            if (!createCalendarEvent(year, month, day, text, categoryId)) return;
+        async function addEventToDate(year, month, day, text, categoryId) {
+            if (!await createCalendarEvent(year, month, day, text, categoryId)) return;
             renderCalendar();
             showDateInfo(year, month, day);
             updateYearEventsList(year);
         }
 
-        function editEventFromDate(year, month, day, index) {
+        async function editEventFromDate(year, month, day, index) {
             const oldEvent = getEventsForDate(year, month, day)[index];
             if (!oldEvent) return;
             let newText = prompt("Редактировать текст события:", oldEvent.text);
@@ -25,7 +25,7 @@
                     if (num >= 1 && num <= CATEGORIES.length) newCatId = CATEGORIES[num-1].id;
                 }
             }
-            if (!replaceCalendarEvent(year, month, day, index, newText, newCatId)) return;
+            if (!await replaceCalendarEvent(year, month, day, index, newText, newCatId)) return;
             renderCalendar();
             const panel = document.getElementById('infoPanel');
             const curr = panel.getAttribute('data-current-date');
@@ -36,26 +36,17 @@
             updateYearEventsList(year);
         }
 
-        function deleteEventFromDate(year, month, day, index) {
-            if (removeCalendarEvent(year, month, day, index)) {
+        async function deleteEventFromDate(year, month, day, index) {
+            if (await removeCalendarEvent(year, month, day, index)) {
                 renderCalendar();
                 showDateInfo(year, month, day);
                 updateYearEventsList(year);
             }
         }
 
-        function clearAllEvents() {
-            if (confirm("Удалить ВСЕ события?")) {
-                clearStoredEvents();
-                renderCalendar();
-                document.getElementById('infoPanel').innerHTML = "💡 Все события удалены. Кликните на дату, чтобы добавить новое.";
-                const currentYear = getCurrentYear();
-                updateYearEventsList(currentYear);
-            }
-        }
-
         async function exportEvents() {
-            const events = loadEvents();
+            if (!cloudReady) return;
+            const events = Object.fromEntries(Object.entries(loadEvents()).map(([k,v])=>[k,v.map(({text,categoryId})=>({text,categoryId}))]));
             const dataStr = JSON.stringify({ version: 2, events }, null, 2);
             if (window.pywebview && window.pywebview.api && window.pywebview.api.save_file) {
                 const savedPath = await window.pywebview.api.save_file(dataStr);
@@ -71,49 +62,6 @@
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
-            }
-        }
-
-        async function importEventsFromFile() {
-            if (window.pywebview && window.pywebview.api && window.pywebview.api.load_file) {
-                const content = await window.pywebview.api.load_file();
-                if (content) {
-                    try {
-                        const imported = decodeCalendarFile(JSON.parse(content));
-                        if (typeof imported === 'object' && imported !== null) {
-                            if (confirm("Импорт заменит все текущие события. Продолжить?")) {
-                                saveEvents(imported);
-                                renderCalendar();
-                                document.getElementById('infoPanel').innerHTML = "✅ События успешно импортированы.";
-                                const currentYear = getCurrentYear();
-                                updateYearEventsList(currentYear);
-                            }
-                        } else throw new Error();
-                    } catch(e) { alert("Ошибка: неверный формат файла"); }
-                }
-            } else {
-                const input = document.createElement('input');
-                input.type = 'file';
-                input.accept = '.json';
-                input.onchange = (e) => {
-                    const file = e.target.files[0];
-                    if (!file) return;
-                    const reader = new FileReader();
-                    reader.onload = (ev) => {
-                        try {
-                            const imported = decodeCalendarFile(JSON.parse(ev.target.result));
-                            if (confirm("Импорт заменит все текущие события. Продолжить?")) {
-                                saveEvents(imported);
-                                renderCalendar();
-                                document.getElementById('infoPanel').innerHTML = "✅ События импортированы.";
-                                const currentYear = getCurrentYear();
-                                updateYearEventsList(currentYear);
-                            }
-                        } catch(e) { alert("Ошибка чтения файла"); }
-                    };
-                    reader.readAsText(file);
-                };
-                input.click();
             }
         }
 
@@ -142,16 +90,19 @@
         function nextYear() { let y = getCurrentYear(); document.getElementById('yearInput').value = y + 1; renderCalendar(); }
 
         window.addEventListener('DOMContentLoaded', async () => {
-            await autoLoadFromJson();
+            
             buildFilterBar();
+            if (deutonrayDb) deutonrayDb.auth.onAuthStateChange((event,session)=>{ if(event==='INITIAL_SESSION'||event==='SIGNED_IN'||event==='SIGNED_OUT') setTimeout(()=>loadCloudEvents(session),0); });
+            else cloudStatus('Supabase недоступен');
+            refreshCalendarView();
             renderCalendar();
             document.getElementById('prevYearBtn').addEventListener('click', prevYear);
             document.getElementById('nextYearBtn').addEventListener('click', nextYear);
             document.getElementById('showBtn').addEventListener('click', renderCalendar);
-            document.getElementById('clearEventsBtn').addEventListener('click', clearAllEvents);
+
             document.getElementById('calcDiffBtn').addEventListener('click', calculateDateDiff);
             document.getElementById('exportEventsBtn').addEventListener('click', exportEvents);
-            document.getElementById('importEventsBtn').addEventListener('click', importEventsFromFile);
+
             document.getElementById('yearInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') renderCalendar(); });
 
             const sortBtns = document.querySelectorAll('[data-sort]');
