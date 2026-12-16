@@ -2,15 +2,15 @@
         // ---- Константы ----
         
 
-        function addEventToDate(year, monthIdx, day, text, categoryId) {
-            if (!createCalendarEvent(year, monthIdx, day, text, categoryId)) return;
+        function addEventToDate(year, month, day, text, categoryId) {
+            if (!createCalendarEvent(year, month, day, text, categoryId)) return;
             renderCalendar();
-            showDateInfo(year, monthIdx, day);
+            showDateInfo(year, month, day);
             updateYearEventsList(year);
         }
 
-        function editEventFromDate(year, monthIdx, day, index) {
-            const oldEvent = getEventsForDate(year, monthIdx, day)[index];
+        function editEventFromDate(year, month, day, index) {
+            const oldEvent = getEventsForDate(year, month, day)[index];
             if (!oldEvent) return;
             let newText = prompt("Редактировать текст события:", oldEvent.text);
             if (newText === null) return;
@@ -25,21 +25,21 @@
                     if (num >= 1 && num <= CATEGORIES.length) newCatId = CATEGORIES[num-1].id;
                 }
             }
-            if (!replaceCalendarEvent(year, monthIdx, day, index, newText, newCatId)) return;
+            if (!replaceCalendarEvent(year, month, day, index, newText, newCatId)) return;
             renderCalendar();
             const panel = document.getElementById('infoPanel');
             const curr = panel.getAttribute('data-current-date');
             if (curr) {
                 const [y, m, d] = curr.split('-').map(Number);
-                if (y === year && m === monthIdx && d === day) showDateInfo(year, monthIdx, day);
+                if (y === year && m === month && d === day) showDateInfo(year, month, day);
             }
             updateYearEventsList(year);
         }
 
-        function deleteEventFromDate(year, monthIdx, day, index) {
-            if (removeCalendarEvent(year, monthIdx, day, index)) {
+        function deleteEventFromDate(year, month, day, index) {
+            if (removeCalendarEvent(year, month, day, index)) {
                 renderCalendar();
-                showDateInfo(year, monthIdx, day);
+                showDateInfo(year, month, day);
                 updateYearEventsList(year);
             }
         }
@@ -56,7 +56,7 @@
 
         async function exportEvents() {
             const events = loadEvents();
-            const dataStr = JSON.stringify(events, null, 2);
+            const dataStr = JSON.stringify({ version: 2, events }, null, 2);
             if (window.pywebview && window.pywebview.api && window.pywebview.api.save_file) {
                 const savedPath = await window.pywebview.api.save_file(dataStr);
                 if (savedPath) alert("События сохранены в файл:\n" + savedPath);
@@ -79,7 +79,7 @@
                 const content = await window.pywebview.api.load_file();
                 if (content) {
                     try {
-                        const imported = JSON.parse(content);
+                        const imported = decodeCalendarFile(JSON.parse(content));
                         if (typeof imported === 'object' && imported !== null) {
                             if (confirm("Импорт заменит все текущие события. Продолжить?")) {
                                 saveEvents(imported);
@@ -101,7 +101,7 @@
                     const reader = new FileReader();
                     reader.onload = (ev) => {
                         try {
-                            const imported = JSON.parse(ev.target.result);
+                            const imported = decodeCalendarFile(JSON.parse(ev.target.result));
                             if (confirm("Импорт заменит все текущие события. Продолжить?")) {
                                 saveEvents(imported);
                                 renderCalendar();
@@ -125,7 +125,7 @@
             const end = parseDateString(endStr);
             if (!start) { document.getElementById('diffResult').innerText = '❌ Неверный формат начала'; return; }
             if (!end) { document.getElementById('diffResult').innerText = '❌ Неверный формат конца'; return; }
-            const diff = dateToAbsoluteDays(end.year, end.monthIndex, end.day) - dateToAbsoluteDays(start.year, start.monthIndex, start.day);
+            const diff = dateToAbsoluteDays(end.year, end.month, end.day) - dateToAbsoluteDays(start.year, start.month, start.day);
             const absDiff = Math.abs(diff);
             let resultText = `Разница: ${absDiff} день(дней)`;
             if (diff > 0) resultText += ` (дата конца позже)`;
