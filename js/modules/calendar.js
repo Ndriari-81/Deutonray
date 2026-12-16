@@ -1,12 +1,6 @@
 
         // ---- Константы ----
-        const monthNames = [
-            "Январь", "Февраль", "Снежбарь", "Март", "Месяц 5",
-            "Апрель", "Май", "Июнь", "Июль", "Зельнар",
-            "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
-        ];
-        const weekDays = ["Пн", "Вт", "Ср", "Сб", "Чт", "Пт", "Шн", "Вс"];
-        const daysInMonth = Array(15).fill(36);
+        
 
         const CATEGORIES = [
             { id: "color1", name: "Красный", color: "#ff6666" },
@@ -176,21 +170,6 @@
             }
         }
 
-        function dateToAbsoluteDays(year, monthIndex, day) {
-            let total = 0;
-            for (let y = 1; y < year; y++) total += 540;
-            for (let m = 0; m < monthIndex; m++) total += daysInMonth[m];
-            return total + day;
-        }
-
-        function parseDateString(str) {
-            const parts = str.split('.');
-            if (parts.length !== 3) return null;
-            let year = parseInt(parts[0]), month = parseInt(parts[1]), day = parseInt(parts[2]);
-            if (isNaN(year) || isNaN(month) || isNaN(day) || month < 1 || month > 15 || day < 1 || day > 36) return null;
-            return { year, monthIndex: month-1, day };
-        }
-
         function calculateDateDiff() {
             const startStr = document.getElementById('startDate').value.trim();
             const endStr = document.getElementById('endDate').value.trim();
@@ -206,25 +185,6 @@
             else if (diff < 0) resultText += ` (дата начала позже)`;
             else resultText += ` (даты одинаковы)`;
             document.getElementById('diffResult').innerHTML = resultText;
-        }
-
-        function getStartWeekDay(yearNum) {
-            return yearNum % 2 === 0 ? 4 : 0;
-        }
-
-        function buildMonthCalendar(monthIndex, startWeekDayForYear) {
-            let daysBefore = 0;
-            for (let i = 0; i < monthIndex; i++) daysBefore += daysInMonth[i];
-            let firstDayWeek = (startWeekDayForYear + daysBefore) % 8;
-            const daysCount = daysInMonth[monthIndex];
-            let rows = [], week = [];
-            for (let i = 0; i < firstDayWeek; i++) week.push(null);
-            for (let d = 1; d <= daysCount; d++) {
-                week.push(d);
-                if (week.length === 8) { rows.push(week); week = []; }
-            }
-            if (week.length) { while (week.length < 8) week.push(null); rows.push(week); }
-            return rows;
         }
 
         function getCurrentYear() {
@@ -298,15 +258,10 @@
         }
 
         function showDateInfo(year, monthIdx, day) {
-            let daysBefore = 0;
-            for (let i = 0; i < monthIdx; i++) daysBefore += daysInMonth[i];
-            const dayOfYear = daysBefore + day;
-            const startDay = getStartWeekDay(year);
-            const weekNumber = Math.floor((dayOfYear - 1 + startDay) / 8) + 1;
-            const daysLeft = 540 - dayOfYear;
-            const startDayOfYear = getStartWeekDay(year);
-            const weekDayIndex = (startDayOfYear + dayOfYear - 1) % 8;
-            const weekDayName = weekDays[weekDayIndex];
+            const dayOfYear = getDayOfYear(monthIdx, day);
+            const weekNumber = getWeekNumber(year, monthIdx, day);
+            const daysLeft = DAYS_PER_YEAR - dayOfYear;
+            const weekDayName = weekDays[getWeekDay(year, monthIdx, day)];
 
             const allEvents = getEventsForDate(year, monthIdx, day);
             let filteredEvents = allEvents;
@@ -340,7 +295,7 @@
             panel.innerHTML = `
                 <strong>📅 ${monthNames[monthIdx]} ${day}, ${year} год</strong><br>
                 🗓️ День недели: ${weekDayName}<br>
-                🔢 Порядковый номер: ${dayOfYear} из 540<br>
+                🔢 Порядковый номер: ${dayOfYear} из ${DAYS_PER_YEAR}<br>
                 📅 Неделя №${weekNumber} (8-дневная)<br>
                 ⏳ До конца года осталось: ${daysLeft} дней<br>
                 <div style="margin-top:12px;"><strong>📌 События${currentFilter ? ` (категория: ${catMap[currentFilter]?.name || '?'})` : ''}:</strong></div>
@@ -392,7 +347,7 @@
             const container = document.getElementById('calendarContainer');
             container.innerHTML = '';
             const allEvents = loadEvents();
-            for (let m = 0; m < 15; m++) {
+            for (let m = 0; m < MONTHS_PER_YEAR; m++) {
                 const rows = buildMonthCalendar(m, startDay);
                 const card = document.createElement('div');
                 card.className = 'month-card';
@@ -425,10 +380,7 @@
                     }
                     let weekNumber = '';
                     if (firstDayNum !== null) {
-                        let daysBefore = 0;
-                        for (let i = 0; i < m; i++) daysBefore += daysInMonth[i];
-                        const dayOfYear = daysBefore + firstDayNum;
-                        weekNumber = Math.floor((dayOfYear - 1 + startDay) / 8) + 1;
+                        weekNumber = getWeekNumber(year, m, firstDayNum);
                     }
                     const tdWeek = document.createElement('td');
                     tdWeek.innerText = weekNumber;
