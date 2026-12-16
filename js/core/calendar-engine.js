@@ -4,10 +4,12 @@ const monthNames = [
     "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
 ];
 const weekDays = ["Пн", "Вт", "Ср", "Сб", "Чт", "Пт", "Шн", "Вс"];
-const daysInMonth = Array(15).fill(36);
+const DAYS_PER_MONTH = 36, MONTHS_PER_YEAR = 15, DAYS_PER_WEEK = 8;
+const DAYS_PER_YEAR = DAYS_PER_MONTH * MONTHS_PER_YEAR;
+const daysInMonth = Array(MONTHS_PER_YEAR).fill(DAYS_PER_MONTH);
 
 function dateToAbsoluteDays(year, monthIndex, day) {
-    return (year - 1) * 540 + monthIndex * 36 + day;
+    return (year - 1) * DAYS_PER_YEAR + monthIndex * DAYS_PER_MONTH + day;
 }
 
 function parseDateString(str) {
@@ -38,11 +40,15 @@ function buildMonthCalendar(monthIndex, startWeekDayForYear) {
 }
 
 function isValidDate(year, monthIndex, day) {
-    return Number.isSafeInteger(year) && year >= 1 && Number.isInteger(monthIndex) && monthIndex >= 0 && monthIndex < 15 && Number.isInteger(day) && day >= 1 && day <= 36 && Number.isSafeInteger(dateToAbsoluteDays(year, monthIndex, day));
+    return Number.isSafeInteger(year) && year >= 1 && Number.isInteger(monthIndex) && monthIndex >= 0 && monthIndex < MONTHS_PER_YEAR && Number.isInteger(day) && day >= 1 && day <= DAYS_PER_MONTH && Number.isSafeInteger(dateToAbsoluteDays(year, monthIndex, day));
 }
 
 function absoluteDaysToDate(absoluteDay) {
     if (!Number.isSafeInteger(absoluteDay) || absoluteDay < 1) return null;
     const offset = absoluteDay - 1;
-    return { year: Math.floor(offset / 540) + 1, monthIndex: Math.floor((offset % 540) / 36), day: offset % 36 + 1 };
+    return { year: Math.floor(offset / DAYS_PER_YEAR) + 1, monthIndex: Math.floor((offset % DAYS_PER_YEAR) / DAYS_PER_MONTH), day: offset % DAYS_PER_MONTH + 1 };
 }
+
+function getDayOfYear(monthIndex, day) { return monthIndex * DAYS_PER_MONTH + day; }
+function getWeekDay(year, monthIndex, day) { return (getStartWeekDay(year) + getDayOfYear(monthIndex, day) - 1) % DAYS_PER_WEEK; }
+function getWeekNumber(year, monthIndex, day) { return Math.floor((getStartWeekDay(year) + getDayOfYear(monthIndex, day) - 1) / DAYS_PER_WEEK) + 1; }
