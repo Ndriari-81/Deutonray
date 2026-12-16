@@ -49,7 +49,7 @@
             } else {
                 filteredEvents.forEach((ev, idx) => {
                     const cat = catMap[ev.categoryId];
-                    const originalIdx = allEvents.findIndex((e, i) => e.text === ev.text && e.categoryId === ev.categoryId);
+                    const originalIdx = allEvents.indexOf(ev);
                     eventsHtml += `
                         <div class="event-item">
                             <div>
@@ -57,8 +57,8 @@
                                 <strong>${cat.name}:</strong> ${escapeHtml(ev.text)}
                             </div>
                             <div>
-                                <button class="edit-event" data-year="${year}" data-month="${month}" data-day="${day}" data-index="${originalIdx}">✏️</button>
-                                <button class="delete-event" data-year="${year}" data-month="${month}" data-day="${day}" data-index="${originalIdx}">✖ Удалить</button>
+                                <button ${canEditCalendar() ? "" : "disabled"} class="edit-event" data-year="${year}" data-month="${month}" data-day="${day}" data-index="${originalIdx}">✏️</button>
+                                <button ${canEditCalendar() ? "" : "disabled"} class="delete-event" data-year="${year}" data-month="${month}" data-day="${day}" data-index="${originalIdx}">✖ Удалить</button>
                             </div>
                         </div>
                     `;
@@ -75,7 +75,7 @@
                 ⏳ До конца года осталось: ${daysLeft} дней<br>
                 <div style="margin-top:12px;"><strong>📌 События${currentFilter ? ` (категория: ${catMap[currentFilter]?.name || '?'})` : ''}:</strong></div>
                 <div id="eventsList">${eventsHtml}</div>
-                <button id="addEventBtn" class="add-event-btn">+ Добавить событие</button>
+                <button ${canEditCalendar() ? "" : "disabled"} id="addEventBtn" class="add-event-btn">+ Добавить событие</button>
             `;
 
             document.querySelectorAll('.edit-event').forEach(btn => {
