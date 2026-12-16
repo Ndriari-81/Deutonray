@@ -1,5 +1,3 @@
-const STORAGE_KEY = "fantasyCalendarEventsMultiV2";
-const LEGACY_STORAGE_KEY = "fantasyCalendarEventsMulti";
 function decodeCalendarFile(data) {
     if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid calendar");
     const modern = data.version === 2;
@@ -18,17 +16,53 @@ function decodeCalendarFile(data) {
     }
     return result;
 }
-function loadEvents() { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
-function saveEvents(events) { localStorage.setItem(STORAGE_KEY, JSON.stringify(events)); }
-async function autoLoadFromJson() {
-    try {
-        if (localStorage.getItem(STORAGE_KEY) !== null) return true;
-        const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-        if (legacy !== null) { saveEvents(decodeCalendarFile(JSON.parse(legacy))); return true; }
-        const response = await fetch("calendar_events.json");
-        if (!response.ok) throw new Error("File not found");
-        saveEvents(decodeCalendarFile(await response.json()));
-        return true;
-    } catch (e) { console.warn("Calendar load failed", e); return false; }
+
+let cloudEvents = {}, cloudReady = false, cloudBusy = false, cloudGeneration = 0;
+const calendarOwner = "2e466d94-c5d0-4314-9ffc-48fae0a41ba3";
+let cloudOwner = false;
+function loadEvents() { return cloudEvents; }
+function canEditCalendar() { return cloudOwner && cloudReady && !cloudBusy; }
+function cloudStatus(message) { document.getElementById("cloudStatus").textContent = message; }
+function refreshCalendarView() {
+    renderCalendar();
+    const panel = document.getElementById("infoPanel");
+    const date = panel.getAttribute("data-current-date");
+    if (date) showDateInfo(...date.split("-").map(Number));
+    for (const id of ["importEventsBtn","clearEventsBtn"]) document.getElementById(id).disabled = true;
+    document.getElementById("exportEventsBtn").disabled = !cloudReady;
 }
-function clearStoredEvents() { saveEvents({}); }
+async function loadCloudEvents(session) {
+    const generation = ++cloudGeneration;
+    cloudOwner = session?.user?.id === calendarOwner;
+    cloudReady = false; cloudEvents = {};
+    refreshCalendarView();
+    if (!cloudOwner) { cloudStatus("Для просмотра облачного календаря войдите как владелец."); return; }
+    cloudStatus("Загрузка из Supabase…");
+    try {
+        const next = {};
+        for (let offset=0;;offset+=500) {
+            const {data,error} = await deutonrayDb.from("calendar_events").select("id,year,month,day,text,category_id,sort_order").order("year").order("month").order("day").order("sort_order").order("id").range(offset,offset+499);
+            if (error) throw error;
+            for (const row of data) (next[`${row.year}-${row.month}-${row.day}`] ??= []).push({id:row.id,text:row.text,categoryId:row.category_id,sortOrder:row.sort_order});
+            if (data.length<500) break;
+        }
+        if (generation !== cloudGeneration) return;
+        cloudEvents=next; cloudReady=true; cloudStatus("Supabase: события загружены");
+    } catch(e) { if(generation===cloudGeneration) cloudStatus("Ошибка загрузки: "+e.message); }
+    if(generation===cloudGeneration) refreshCalendarView();
+}
+async function cloudWrite(operation) {
+    if (!canEditCalendar()) return false;
+    cloudBusy=true;
+    try {
+        const {data,error}=await operation();
+        if(error) throw error;
+        if(!data || data.length!==1) throw new Error("Запись не подтверждена");
+        const {data:auth,error:authError}=await deutonrayDb.auth.getSession();
+        if(authError) throw authError;
+        await loadCloudEvents(auth.session);
+        if(!cloudReady) cloudStatus("Запись сохранена, но обновить список не удалось. Обновите страницу.");
+        return true;
+    } catch(e) { alert("Не удалось подтвердить сохранение: "+e.message); return false; }
+    finally { cloudBusy=false; refreshCalendarView(); }
+}
