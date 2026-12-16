@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     function display(session) {
         login.hidden = !!session;
         logout.hidden = !session;
-        status.textContent = session ? "Вход выполнен; права владельца ещё не настроены" : "Вход не выполнен";
+        status.textContent = session ? "Вход выполнен" : "Вход не выполнен";
     }
     deutonrayDb.auth.onAuthStateChange((_event, session) => display(session));
     login.onclick = async () => {
