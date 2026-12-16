@@ -26,6 +26,7 @@
     <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
     <main class="main-content">
         <h2>📆 Календарь Дьётонрея</h2>
+        <div class="controls"><span id="authStatus" role="status">Проверка входа…</span><button id="githubLogin" type="button">Войти через GitHub</button><button id="githubLogout" type="button" hidden>Выйти</button></div>
         <div class="controls">
             <div class="year-nav">
                 <button id="prevYearBtn">Prev</button>
@@ -97,6 +98,9 @@
     </main>
 
     <!-- ===== ВСЕ СКРИПТЫ (такие же, как были) ===== -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+    <script src="js/core/supabase.js"></script>
+    <script src="js/core/auth.js"></script>
     <script src="js/core/calendar-engine.js"></script>
     <script src="js/modules/calendar/storage.js"></script>
     <script src="js/modules/calendar/events.js"></script>
