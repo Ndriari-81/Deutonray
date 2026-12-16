@@ -26,6 +26,7 @@
     <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
     <main class="main-content">
         <h2>📆 Календарь Дьётонрея</h2>
+        <p id="cloudStatus" role="status">Подключение к Supabase…</p>
         <div class="controls"><span id="authStatus" role="status">Проверка входа…</span><button id="githubLogin" type="button">Войти через GitHub</button><button id="githubLogout" type="button" hidden>Выйти</button></div>
         <div class="controls">
             <div class="year-nav">
@@ -38,13 +39,13 @@
             <div class="right-group">
                 <div class="export-import">
                     <button id="exportEventsBtn">💾 Экспорт</button>
-                    <button id="importEventsBtn">📂 Импорт</button>
+                    <button id="importEventsBtn" disabled title="Облачный импорт пока недоступен">📂 Импорт</button>
                 </div>
             </div>
         </div>
 
         <div>
-            <button id="clearEventsBtn" class="clear-btn">🗑️ Стереть все события</button>
+            <button id="clearEventsBtn" disabled title="Массовое удаление пока недоступно" class="clear-btn">🗑️ Стереть все события</button>
         </div>
 
         <div class="calculator">
@@ -92,7 +93,7 @@
             🔘 Нажмите на цветной квадратик в фильтре, чтобы показывать только события этого цвета.<br>
             📅 Справа — список всех событий текущего года (клик по событию открывает подробности).<br>
             💾 Экспорт/импорт сохраняют все события в JSON-файл.<br>
-            🔄 При загрузке страницы события автоматически загружаются из <strong>calendar_events.json</strong>.
+            🔄 События загружаются из Supabase. Массовый импорт и удаление пока отключены.
         </div>
         <footer>Календарь с цветными категориями, фильтром, списком событий года и экспортом/импортом</footer>
     </main>
