@@ -21,27 +21,17 @@
         }
 
 
-function createCalendarEvent(year, month, day, text, categoryId) {
-    if (!text.trim()) return false;
-    const events = loadEvents(), key = `${year}-${month}-${day}`;
-    if (!events[key]) events[key] = [];
-    events[key].push({ text: text.trim(), categoryId });
-    saveEvents(events);
-    return true;
+async function createCalendarEvent(year, month, day, text, categoryId) {
+    if (!isValidDate(year,month,day) || !text.trim()) return false;
+    const sort_order = Math.max(-1,...getEventsForDate(year,month,day).map(e=>e.sortOrder))+1;
+    return cloudWrite(()=>deutonrayDb.from("calendar_events").insert({year,month,day,text:text.trim(),category_id:categoryId,sort_order}).select("id"));
 }
-function removeCalendarEvent(year, month, day, index) {
-    const events = loadEvents(), key = `${year}-${month}-${day}`;
-    if (!events[key] || !events[key][index]) return false;
-    events[key].splice(index, 1);
-    if (!events[key].length) delete events[key];
-    saveEvents(events);
-    return true;
+async function removeCalendarEvent(year,month,day,index) {
+    const event=getEventsForDate(year,month,day)[index];
+    return event ? cloudWrite(()=>deutonrayDb.from("calendar_events").delete().eq("id",event.id).select("id")) : false;
 }
-function replaceCalendarEvent(year, month, day, index, text, categoryId) {
-    if (!text.trim()) return removeCalendarEvent(year, month, day, index);
-    const events = loadEvents(), key = `${year}-${month}-${day}`;
-    if (!events[key] || !events[key][index]) return false;
-    events[key][index] = { text: text.trim(), categoryId };
-    saveEvents(events);
-    return true;
+async function replaceCalendarEvent(year,month,day,index,text,categoryId) {
+    const event=getEventsForDate(year,month,day)[index];
+    if(!event || !text.trim()) return false;
+    return cloudWrite(()=>deutonrayDb.from("calendar_events").update({text:text.trim(),category_id:categoryId,updated_at:new Date().toISOString()}).eq("id",event.id).select("id"));
 }
