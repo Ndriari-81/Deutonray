@@ -218,8 +218,23 @@
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
     .flex-buttons { display: flex; gap: 10px; justify-content: flex-end; }
   </style>
+  <link rel="stylesheet" href="css/project-navigation.css">
 </head>
-<body>
+<body class="dt-layout dt-history">
+<aside class="dt-nav">
+  <a class="dt-brand" href="index.html" aria-label="Дьётонрей — главная">
+    <span class="dt-brand-mark" aria-hidden="true">Д</span>
+    <span><span class="dt-brand-name">ДЬЁТОНРЕЙ</span><span class="dt-brand-sub">Deutonray</span></span>
+  </a>
+  <nav class="dt-nav-links" aria-label="Разделы проекта">
+    <a class="dt-nav-link" href="index.html">Главная</a>
+    <a class="dt-nav-link" href="history.html" aria-current="page">История</a>
+    <a class="dt-nav-link" href="calendar-events.html">Календарь</a>
+    <a class="dt-nav-link" href="characters.html">Персонажи</a>
+    <a class="dt-nav-link" href="racing_manager.html">GT-Race</a>
+    <a class="dt-nav-link" href="uni_schedule.html">НКУ</a>
+  </nav>
+</aside>
 
 <div class="sidebar">
   <h2>🌌 Архив Дьётонрея</h2>

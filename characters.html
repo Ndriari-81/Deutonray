@@ -4,17 +4,23 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Персонажи · Дьётонрей</title>
 <link rel="stylesheet" href="css/modules/characters.css">
+  <link rel="stylesheet" href="css/project-navigation.css">
 </head>
-<body>
-<nav class="rail" aria-label="Модули">
-  <a class="brand" href="index.html">ДЬЁТОНРЕЙ</a>
-  <a href="index.html">Главная</a>
-  <a href="history.html">История</a>
-  <a href="calendar-events.html">Календарь</a>
-  <a class="current" href="characters.html" aria-current="page">Персонажи</a>
-  <a href="racing_manager.html">GT-Race</a>
-  <a href="uni_schedule.html">НКУ</a>
-</nav>
+<body class="dt-layout">
+<aside class="dt-nav">
+  <a class="dt-brand" href="index.html" aria-label="Дьётонрей — главная">
+    <span class="dt-brand-mark" aria-hidden="true">Д</span>
+    <span><span class="dt-brand-name">ДЬЁТОНРЕЙ</span><span class="dt-brand-sub">Deutonray</span></span>
+  </a>
+  <nav class="dt-nav-links" aria-label="Разделы проекта">
+    <a class="dt-nav-link" href="index.html">Главная</a>
+    <a class="dt-nav-link" href="history.html">История</a>
+    <a class="dt-nav-link" href="calendar-events.html">Календарь</a>
+    <a class="dt-nav-link" href="characters.html" aria-current="page">Персонажи</a>
+    <a class="dt-nav-link" href="racing_manager.html">GT-Race</a>
+    <a class="dt-nav-link" href="uni_schedule.html">НКУ</a>
+  </nav>
+</aside>
 <main>
 <header class="top"><div><p class="eyebrow">Авторское пространство · Doctor Who</p><h1>Персонажи</h1></div>
 <div class="account"><span id="authStatus" role="status">Проверка входа…</span><button id="githubLogin">Войти через GitHub</button><button id="githubLogout" hidden>Выйти</button></div></header>

@@ -1,0 +1,83 @@
+/* Shared global navigation. Module-specific sidebars remain independent. */
+:root { --dt-rail-width: 246px; }
+.dt-layout {
+  display: flex;
+  flex-direction: row;
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.dt-layout > main { flex: 1 1 0; min-width: 0; }
+.dt-layout > .main-content { min-width: 0; overflow-x: auto; }
+.dt-nav, .dt-nav * { box-sizing: border-box; }
+.dt-nav {
+  position: sticky; top: 0; align-self: flex-start;
+  flex: 0 0 var(--dt-rail-width); width: var(--dt-rail-width);
+  height: 100vh; height: 100dvh; overflow-y: auto;
+  padding: 28px 18px; color: #e6ecf1; background: #202c39;
+  font: 16px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+  z-index: 20;
+}
+.dt-nav a { text-decoration: none; }
+.dt-nav a:focus-visible { outline: 3px solid #f0bf9e; outline-offset: -2px; }
+.dt-brand {
+  display: flex; align-items: center; gap: 12px; padding: 4px 10px 24px;
+  color: #e6ecf1;
+}
+.dt-brand-mark {
+  display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px;
+  border: 1px solid #b98c70; border-radius: 12px; color: #edc8aa;
+  font: 600 24px/1 Georgia, serif;
+}
+.dt-brand-name { display: block; font-size: 15px; font-weight: 700; letter-spacing: .05em; }
+.dt-brand-sub { display: block; font-size: 12px; color: #acb8c5; }
+.dt-nav-links { display: grid; gap: 5px; border-top: 1px solid #40505e; padding-top: 20px; }
+.dt-nav-link {
+  display: flex; align-items: center; padding: 11px 13px;
+  border-radius: 7px; color: #c3ced8; font-size: 14px;
+  border-left: 3px solid transparent; min-height: 44px;
+}
+.dt-nav-link:hover { background: #304050; color: #fff; }
+.dt-nav-link[aria-current="page"] {
+  color: #fff; background: #354555; border-left-color: #e2a982; font-weight: 600;
+}
+
+/* History has a second, independent archive tree and reading pane. */
+.dt-layout.dt-history { height: 100vh; height: 100dvh; overflow: hidden; }
+.dt-history > .sidebar { width: clamp(240px, 24vw, 320px); }
+.dt-history > .main { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 1200px) {
+  :root { --dt-rail-width: 204px; }
+  .dt-nav { padding-inline: 12px; }
+  .dt-brand { padding-inline: 5px; gap: 9px; }
+}
+@media (max-width: 900px) {
+  .dt-layout { display: flex; flex-direction: column; }
+  .dt-nav {
+    flex: 0 0 auto; align-self: stretch; width: 100%; height: auto;
+    padding: 9px 14px 10px; overflow: visible;
+  }
+  .dt-brand { padding: 0 2px 7px; gap: 9px; }
+  .dt-brand-mark { width: 30px; height: 30px; flex-basis: 30px; font-size: 19px; border-radius: 8px; }
+  .dt-brand-name { font-size: 13px; }
+  .dt-brand-sub { display: none; }
+  .dt-nav-links { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding-top: 6px; }
+  .dt-nav-link {
+    justify-content: center; border-left: 0; border-bottom: 3px solid transparent;
+    min-height: 40px; padding: 7px 4px; font-size: 13px; text-align: center;
+  }
+  .dt-nav-link[aria-current="page"] { border-bottom-color: #e2a982; }
+  .dt-layout > main { width: 100%; flex: 1 0 auto; }
+  .dt-layout.dt-history { height: auto; overflow: visible; }
+  .dt-history > .sidebar {
+    width: 100%; max-height: 42vh; max-height: 42dvh; flex-shrink: 0;
+    border-right: 0; border-bottom: 1px solid var(--border);
+  }
+  .dt-history > .main { flex: 1 0 auto; width: 100%; overflow-y: visible; padding: 20px 14px; }
+  .dt-history .article-view, .dt-history .node-view { padding: 20px 16px; }
+  .dt-history .article-item { flex-wrap: wrap; }
+}
+@media (max-width: 600px) {
+  .dt-nav-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

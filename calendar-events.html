@@ -8,21 +8,25 @@
     <link rel="stylesheet" href="style.css">
     <!-- Дополнительные стили, специфичные для календаря (не конфликтуют с общими) -->
     <link rel="stylesheet" href="css/modules/calendar.css">
+  <link rel="stylesheet" href="css/project-navigation.css">
 </head>
-<body>
+<body class="dt-layout">
 
     <!-- ===== ЛЕВАЯ КОЛОНКА (общая для всех страниц) ===== -->
-    <nav class="sidebar">
-        <h2>📜 Дьётонрей</h2>
-        <ul>
-            <li><a href="index.html">🏠 Главная</a></li>
-            <li><a href="history.html">📖 История Дьётонрея</a></li>
-            <li><a href="calendar-events.html">📅 Календарь событий</a></li>
-            <li><a href="characters.html">👤 Персонажи</a></li>
-            <li><a href="racing_manager.html">🏁 Глобл Тэк Рэйс</a></li>
-            <li><a href="uni_schedule.html">🎓 Расписание Национального Космического</a></li>
-        </ul>
-    </nav>
+    <aside class="dt-nav">
+  <a class="dt-brand" href="index.html" aria-label="Дьётонрей — главная">
+    <span class="dt-brand-mark" aria-hidden="true">Д</span>
+    <span><span class="dt-brand-name">ДЬЁТОНРЕЙ</span><span class="dt-brand-sub">Deutonray</span></span>
+  </a>
+  <nav class="dt-nav-links" aria-label="Разделы проекта">
+    <a class="dt-nav-link" href="index.html">Главная</a>
+    <a class="dt-nav-link" href="history.html">История</a>
+    <a class="dt-nav-link" href="calendar-events.html" aria-current="page">Календарь</a>
+    <a class="dt-nav-link" href="characters.html">Персонажи</a>
+    <a class="dt-nav-link" href="racing_manager.html">GT-Race</a>
+    <a class="dt-nav-link" href="uni_schedule.html">НКУ</a>
+  </nav>
+</aside>
 
     <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
     <main class="main-content">
