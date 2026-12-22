@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Персонажи · Дьётонрей</title>
+<link rel="stylesheet" href="css/modules/characters.css">
+</head>
+<body>
+<nav class="rail" aria-label="Модули">
+  <a class="brand" href="index.html">ДЬЁТОНРЕЙ</a>
+  <a href="index.html">Главная</a>
+  <a href="history.html">История</a>
+  <a href="calendar-events.html">Календарь</a>
+  <a class="current" href="characters.html" aria-current="page">Персонажи</a>
+  <a href="racing_manager.html">GT-Race</a>
+  <a href="uni_schedule.html">НКУ</a>
+</nav>
+<main>
+<header class="top"><div><p class="eyebrow">Авторское пространство · Doctor Who</p><h1>Персонажи</h1></div>
+<div class="account"><span id="authStatus" role="status">Проверка входа…</span><button id="githubLogin">Войти через GitHub</button><button id="githubLogout" hidden>Выйти</button></div></header>
+<div id="message" role="status" aria-live="polite"></div>
+<div id="workspace" class="workspace" hidden>
+<aside class="catalog panel"><div class="section-head"><h2>Каталог <span id="count" class="muted"></span></h2><button id="addCharacter" class="primary">+ Создать</button></div>
+<label class="sr-only" for="search">Поиск персонажей</label><input id="search" placeholder="Поиск по имени, виду, тегам…">
+<label class="sr-only" for="filter">Статус</label><select id="filter"><option value="">Все статусы</option></select>
+<div id="characterList" class="character-list"></div></aside>
+<section class="detail panel" id="detail" aria-label="Карточка персонажа"></section>
+</div>
+<section id="welcome" class="panel welcome"><h2>Личная база персонажей</h2><p>Войди через GitHub, чтобы создать свою первую карточку. Данные доступны только твоему аккаунту.</p></section>
+</main>
+<dialog id="editor"><form id="editForm"><div class="section-head"><h2 id="editorTitle"></h2><button type="button" class="icon" id="closeDialog" aria-label="Закрыть">×</button></div><div id="fields"></div><p id="formError" role="alert"></p><div class="dialog-actions"><button type="button" id="cancel">Отмена</button><button type="submit" class="primary" id="save">Сохранить</button></div></form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="js/core/supabase.js"></script>
+<script src="js/core/auth.js"></script>
+<script src="js/core/calendar-engine.js"></script>
+<script src="js/modules/characters.js"></script>
+</body></html>
