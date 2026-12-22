@@ -1,224 +1,171 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Дьётонрей — мир рыжей земли и серебряных лесов</title>
-    <link rel="stylesheet" href="style.css">
-    <!-- Дополнительные стили только для главной страницы -->
-    <style>
-        /* Переопределяем фон и текст для main-content */
-        .main-content {
-            background: #2b1e12; /* тёмный рыжевато-коричневый, как почва */
-            color: #e8e0d0;
-            max-width: 100%;
-            padding: 40px 50px;
-            position: relative;
-            overflow: hidden;
-            min-height: 100vh;
-        }
-
-        /* Декоративный фон: имитация руды и кристаллов */
-        .main-content::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle at 20% 30%, rgba(192, 120, 60, 0.08) 0%, transparent 50%),
-                        radial-gradient(circle at 80% 70%, rgba(200, 200, 210, 0.05) 0%, transparent 40%),
-                        repeating-linear-gradient(45deg, transparent, transparent 100px, rgba(160, 100, 50, 0.02) 100px, rgba(160, 100, 50, 0.02) 102px);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        /* Все содержимое поверх фона */
-        .main-content > * {
-            position: relative;
-            z-index: 1;
-        }
-
-        /* Заголовок с серебряным свечением */
-        .main-content h1 {
-            font-size: 3.2rem;
-            font-weight: 300;
-            color: #e8e0d0;
-            text-shadow: 0 0 20px rgba(192, 192, 200, 0.3), 0 4px 8px rgba(0,0,0,0.6);
-            margin-bottom: 20px;
-            border-bottom: 2px solid rgba(192, 192, 200, 0.4);
-            padding-bottom: 15px;
-            display: inline-block;
-            letter-spacing: 2px;
-        }
-        .main-content h1 span {
-            color: #d4b48c; /* рыжий оттенок */
-        }
-
-        /* Основной блок с описанием */
-        .welcome-card {
-            background: rgba(60, 40, 25, 0.7);
-            backdrop-filter: blur(6px);
-            border: 1px solid rgba(192, 192, 200, 0.2);
-            border-radius: 24px;
-            padding: 35px 40px;
-            margin: 30px 0 40px 0;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-            line-height: 1.8;
-            font-size: 1.1rem;
-            color: #ddd6c8;
-        }
-        .welcome-card strong {
-            color: #e8c9a0; /* светлый рыжий */
-        }
-        .welcome-card .silver {
-            color: #c8c8d0;
-            font-weight: 500;
-        }
-
-        /* Сетка карточек разделов */
-        .section-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 25px;
-            margin-top: 20px;
-        }
-        .section-card {
-            background: rgba(40, 30, 20, 0.6);
-            backdrop-filter: blur(4px);
-            border: 1px solid rgba(192, 192, 200, 0.15);
-            border-radius: 16px;
-            padding: 20px 18px;
-            text-align: center;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            color: #ddd6c8;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-        }
-        .section-card:hover {
-            transform: translateY(-6px);
-            border-color: #d4b48c;
-            background: rgba(60, 40, 25, 0.8);
-            box-shadow: 0 8px 24px rgba(192, 120, 60, 0.3);
-        }
-        .section-card .icon {
-            font-size: 2.6rem;
-            display: block;
-            margin-bottom: 8px;
-        }
-        .section-card h3 {
-            font-weight: 400;
-            font-size: 1.2rem;
-            margin: 8px 0 4px;
-            color: #e8dcc8;
-        }
-        .section-card p {
-            font-size: 0.9rem;
-            opacity: 0.8;
-            margin: 0;
-        }
-
-        /* Серебряная линия-разделитель */
-        .silver-line {
-            height: 2px;
-            background: linear-gradient(90deg, transparent, #b0b0b8, transparent);
-            margin: 30px 0 20px;
-            opacity: 0.5;
-        }
-
-        /* Адаптивность */
-        @media (max-width: 768px) {
-            .main-content {
-                padding: 25px 20px;
-            }
-            .main-content h1 {
-                font-size: 2.2rem;
-            }
-            .welcome-card {
-                padding: 20px;
-                font-size: 1rem;
-            }
-            .section-grid {
-                grid-template-columns: 1fr 1fr;
-                gap: 15px;
-            }
-        }
-        @media (max-width: 500px) {
-            .section-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202c39">
+  <title>Дьётонрей — Главная</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f5f6f7;
+      --surface: #fff;
+      --ink: #22303c;
+      --muted: #596675;
+      --line: #dde2e6;
+      --rail: #202c39;
+      --copper: #976142;
+      --focus: #286f9e;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 16px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+    .shell { display: grid; grid-template-columns: 246px minmax(0, 1fr); min-height: 100vh; }
+    .rail {
+      position: sticky; top: 0; align-self: start; height: 100vh;
+      overflow-y: auto; padding: 28px 18px; color: #e6ecf1; background: var(--rail);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 4px 10px 24px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px;
+      border: 1px solid #b98c70; border-radius: 12px; color: #edc8aa;
+      font: 600 24px/1 Georgia, serif;
+    }
+    .brand-name { display: block; font-size: 15px; font-weight: 700; letter-spacing: .05em; }
+    .brand-sub { display: block; font-size: 12px; color: #acb8c5; }
+    .rail nav { display: grid; gap: 5px; border-top: 1px solid #40505e; padding-top: 20px; }
+    .nav-link {
+      display: block; padding: 11px 13px; border-radius: 7px;
+      color: #c3ced8; font-size: 14px; border-left: 3px solid transparent;
+      min-height: 44px;
+    }
+    .nav-link:hover { background: #304050; color: white; }
+    .nav-link[aria-current="page"] { color: white; background: #354555; border-left-color: #e2a982; font-weight: 600; }
+    .rail a:focus-visible { outline-color: #f0bf9e; }
+    main { width: 100%; max-width: 1300px; margin: 0 auto; padding: 38px clamp(24px, 4vw, 64px) 48px; min-width: 0; }
+    .page-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .page-top span { font-size: 14px; color: var(--muted); font-weight: 600; }
+    .intro {
+      background: linear-gradient(110deg, #fff 42%, #f5ebe3);
+      border: 1px solid #e8dfd7; border-left: 4px solid #ae7653;
+      border-radius: 14px; padding: clamp(24px, 4vw, 42px);
+      margin-bottom: 34px;
+    }
+    .intro h1 { font-size: clamp(30px, 4.3vw, 50px); letter-spacing: -.035em; line-height: 1.12; margin: 0 0 10px; font-weight: 650; }
+    .intro p { color: #645448; font-size: clamp(15px, 1.5vw, 18px); margin: 0; max-width: 620px; }
+    .section { margin-bottom: 28px; }
+    .section h2 { font-size: 17px; font-weight: 650; margin: 0 0 13px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+    .module {
+      display: flex; flex-direction: column; align-items: flex-start; min-width: 0;
+      min-height: 174px; padding: 20px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 12px;
+      box-shadow: 0 2px 6px #22303c06;
+      transition: border-color .16s, box-shadow .16s, transform .16s;
+    }
+    .module:hover { border-color: #a4afb9; box-shadow: 0 6px 20px #22303c10; transform: translateY(-2px); }
+    .module-heading { display: flex; width: 100%; align-items: center; gap: 10px; margin-bottom: 13px; }
+    .module-icon {
+      display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px;
+      border-radius: 9px; font-size: 21px; line-height: 1; background: var(--icon-bg); color: var(--icon-ink);
+    }
+    .module h3 { margin: 0; font-size: 16px; line-height: 1.3; font-weight: 650; overflow-wrap: anywhere; }
+    .module p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+    .open { margin-top: auto; font-size: 13px; font-weight: 650; color: #41576b; display: flex; align-items: center; justify-content: space-between; width: 100%; }
+    .open span { font-size: 18px; line-height: 1; }
+    .history { --icon-bg: #f1e9e3; --icon-ink: #79513a; }
+    .calendar { --icon-bg: #e5eef5; --icon-ink: #3a6584; }
+    .characters { --icon-bg: #eee9f5; --icon-ink: #73558e; }
+    .race { --icon-bg: #faebdd; --icon-ink: #975326; }
+    .university { --icon-bg: #e7f0e9; --icon-ink: #427050; }
+    @media (max-width: 760px) {
+      .shell { display: block; }
+      .rail { position: static; height: auto; padding: 14px 20px; }
+      .brand { padding: 0; }
+      .rail nav { display: none; }
+      main { padding: 23px 20px 34px; }
+      .page-top { margin-bottom: 14px; }
+      .intro { margin-bottom: 25px; padding: 24px 20px; }
+      .section { margin-bottom: 22px; }
+    }
+    @media (max-width: 480px) {
+      main { padding-left: 16px; padding-right: 16px; }
+      .module { min-height: 0; padding: 16px; }
+      .module-heading { margin-bottom: 9px; }
+      .grid { gap: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .module { transition: none; }
+      .module:hover { transform: none; }
+    }
+  </style>
 </head>
 <body>
+  <div class="shell">
+    <aside class="rail">
+      <a class="brand" href="index.html" aria-label="Дьётонрей — главная">
+        <span class="brand-mark" aria-hidden="true">Д</span>
+        <span><span class="brand-name">ДЬЁТОНРЕЙ</span><span class="brand-sub">Deutonray</span></span>
+      </a>
+      <nav aria-label="Разделы проекта">
+        <a class="nav-link" href="index.html" aria-current="page">Главная</a>
+        <a class="nav-link" href="history.html">История</a>
+        <a class="nav-link" href="calendar-events.html">Календарь</a>
+        <a class="nav-link" href="characters.html">Персонажи</a>
+        <a class="nav-link" href="racing_manager.html">GT-Race</a>
+        <a class="nav-link" href="uni_schedule.html">НКУ</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="page-top"><span>Главная</span></div>
+      <header class="intro">
+        <h1>Дьётонрей</h1>
+        <p>Мир рыжей земли и серебряных лесов — от истории планеты до судеб её жителей.</p>
+      </header>
 
-    <nav class="sidebar">
-        <h2>📜 Дьётонрей</h2>
-        <ul>
-            <li><a href="index.html">🏠 Главная</a></li>
-            <li><a href="history.html">📖 История Дьётонрея</a></li>
-            <li><a href="calendar-events.html">📅 Календарь событий</a></li>
-            <li><a href="characters.html">👤 Персонажи</a></li>
-            <li><a href="racing_manager.html">🏁 Глобл Тэк Рэйс</a></li>
-            <li><a href="uni_schedule.html">🎓 Расписание Национального Космического</a></li>
-        </ul>
-    </nav>
-
-    <main class="main-content">
-
-        <h1>Добро пожаловать на <span>Дьётонрей</span></h1>
-
-        <div class="welcome-card">
-            <p>
-                <strong>Дьётонрей</strong> — мир, где сама земля дышит рыжим огнём <span class="silver">ванадия</span>, 
-                а леса искрятся серебром <span class="silver">кварцевых кристаллов</span>. 
-                В каждом камне — след древней магии, в каждой травинке — отблеск звёзд. 
-                Высокие горы, подобные <strong>Гималаям</strong>, хранят вечные снега и тайны, 
-                которые ещё не разгаданы.
-            </p>
-            <p style="margin-top: 12px;">
-                Это место, где технологии сплетаются с природой, а боги всё ещё шепчут с ветром. 
-                Используйте левую панель, чтобы исследовать мир через его события, гонки, 
-                академию и историю.
-            </p>
+      <section class="section" aria-labelledby="world-title">
+        <h2 id="world-title">Мир и хронология</h2>
+        <div class="grid">
+          <a class="module history" href="history.html">
+            <div class="module-heading"><span class="module-icon" aria-hidden="true">≡</span><h3>История Дьётонрея</h3></div>
+            <p>Эоны, эпохи и ключевые события в истории мира.</p>
+            <div class="open">Открыть <span aria-hidden="true">→</span></div>
+          </a>
+          <a class="module calendar" href="calendar-events.html">
+            <div class="module-heading"><span class="module-icon" aria-hidden="true">▦</span><h3>Календарь событий</h3></div>
+            <p>Даты, события и расчёт временных интервалов.</p>
+            <div class="open">Открыть <span aria-hidden="true">→</span></div>
+          </a>
+          <a class="module characters" href="characters.html">
+            <div class="module-heading"><span class="module-icon" aria-hidden="true">♙</span><h3>Персонажи</h3></div>
+            <p>Карточки, идентичности и личная хронология.</p>
+            <div class="open">Открыть <span aria-hidden="true">→</span></div>
+          </a>
         </div>
+      </section>
 
-        <div class="silver-line"></div>
-
-        <!-- Карточки-ссылки на разделы -->
-        <div class="section-grid">
-            <a href="history.html" class="section-card">
-                <span class="icon">📖</span>
-                <h3>История Дьётонрея</h3>
-                <p>Легенды, эпохи и герои</p>
-            </a>
-            <a href="calendar-events.html" class="section-card">
-                <span class="icon">📅</span>
-                <h3>Календарь событий</h3>
-                <p>Что происходит в мире прямо сейчас</p>
-            </a>
-            <a href="characters.html" class="section-card">
-                <span class="icon">👤</span>
-                <h3>Персонажи</h3>
-                <p>Карточки, идентичности и личная хронология</p>
-            </a>
-            <a href="racing_manager.html" class="section-card">
-                <span class="icon">🏁</span>
-                <h3>Глобл Тэк Рэйс</h3>
-                <p>Технологии и скорость на ванадиевых трассах</p>
-            </a>
-            <a href="uni_schedule.html" class="section-card">
-                <span class="icon">🎓</span>
-                <h3>Расписание Национального Космического</h3>
-                <p>Академия знаний и будущих открытий</p>
-            </a>
+      <section class="section" aria-labelledby="systems-title">
+        <h2 id="systems-title">Организации и системы</h2>
+        <div class="grid">
+          <a class="module race" href="racing_manager.html">
+            <div class="module-heading"><span class="module-icon" aria-hidden="true">⚑</span><h3>GT-Race</h3></div>
+            <p>Гоночные трассы, команды, пилоты и сезоны.</p>
+            <div class="open">Открыть <span aria-hidden="true">→</span></div>
+          </a>
+          <a class="module university" href="uni_schedule.html">
+            <div class="module-heading"><span class="module-icon" aria-hidden="true">▤</span><h3>Национальный космический университет</h3></div>
+            <p>Структура университета и учебное расписание.</p>
+            <div class="open">Открыть <span aria-hidden="true">→</span></div>
+          </a>
         </div>
-
-        <div style="margin-top: 40px; font-size: 0.9rem; opacity: 0.5; text-align: center; border-top: 1px solid rgba(192,192,200,0.1); padding-top: 20px;">
-            ✦ Вдохновлено рыжей землёй и серебряной листвой ✦
-        </div>
-
+      </section>
     </main>
-
+  </div>
 </body>
 </html>
